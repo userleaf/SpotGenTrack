@@ -1,0 +1,108 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\begin{document}
+
+\title{Multimodal Analysis of Audio and Lyrical Features for Song Popularity Prediction}
+
+\author{\IEEEauthorblockN{Ulaş Yaprak}
+\IEEEauthorblockA{\textit{Department of Metallurgical and Materials Engineering} \\
+\textit{Middle East Technical University (ODTÜ)}\\
+Ankara, Turkey \\
+uyaprak@metu.edu.tr}
+}
+
+\maketitle
+
+\begin{abstract}
+Predicting the commercial success of music tracks is a complex problem within Hit Song Science (HSS). This interim report outlines a research framework utilizing the SpotGenTrack Popularity Dataset to investigate how acoustic parameters and lyrical features influence a song's popularity. We define statistical and machine-learning research questions, perform data profiling, and establish naive baselines for future predictive modeling.
+\end{abstract}
+
+\section{Introduction \& Literature Review}
+The digital streaming landscape has provided unprecedented access to highly granular music data, allowing researchers to explore the underlying structural and semantic factors that drive cultural popularity. The goal of this research is to investigate the predictive power of multimodal data—specifically, combining acoustic features with lyric data to predict commercial success. This domain, formally known as Hit Song Science (HSS), applies machine learning techniques to investigate whether a musical track will achieve ``hit'' status. % 
+While early debates questioned the efficacy of objectively predicting art, recent advancements in multimodal deep learning and Natural Language Processing (NLP) have shifted the paradigm toward highly accurate, data-driven forecasting frameworks.
+
+\subsection{Foundations of Hit Song Science: Unimodal and Shallow Learning}
+Early attempts to classify track popularity relied heavily on separating audio and lyrical modalities, utilizing shallow machine learning classifiers. A foundational study by Dhanaraj and Logan demonstrated that it is possible to automatically identify hit songs with performance significantly better than random variance. Their methodology relied on extracting generalized representations of both acoustic and lyric information. 
+
+For the acoustic modality, they utilized Mel Frequency Cepstral Coefficients (MFCCs) to capture the timbral aspects of the music, applying unsupervised K-means clustering to find prominent sound clusters. % 
+For the lyrical modality, rather than relying on simple repeating phrases, they applied Probabilistic Latent Semantic Analysis (PLSA) to convert lyrics into N-dimensional vectors representing semantic topics. 
+
+Employing Support Vector Machines (SVM) and boosting classifiers, Dhanaraj and Logan concluded that lyric-based features were slightly more effective than acoustic features in correctly identifying hit songs. Interestingly, their boosting model analysis revealed a negative boundary correlation: the \textit{absence} of certain semantic information (specifically topics related to ``heavy metal'' and ``peaceful/new age'' music) was a stronger indicator of a hit than the presence of specific pop tropes. However, their attempts to concatenate the acoustic and lyrical vectors did not produce significant performance improvements, highlighting a critical challenge in early HSS: the difficulty of effectively fusing multimodal data without advanced dimensionality reduction.
+
+\subsection{Multimodal Architectures and the SpotGenTrack Dataset}
+To address the limitations of shallow classifiers and unimodal datasets (such as the Million Song Dataset, which lacks raw audio and lyrics), Mart\'{i}n-Guti\'{e}rrez et al. introduced the SpotGenTrack Popularity Dataset (SPD). This dataset unified data from Spotify and Genius, encompassing over 100,000 tracks with pre-calculated high-level audio features, low-level representations, and complete lyrical corpora. 
+
+Leveraging this comprehensive dataset, Mart\'{i}n-Guti\'{e}rrez et al. proposed HitMusicNet, an innovative multimodal end-to-end Deep Learning architecture. Recognizing that combining text and audio features creates a high-dimensional vector prone to overfitting, their architecture introduced a preliminary feature compression stage utilizing a deep autoencoder known as MusicAENet. % 
+This autoencoder reduced noise and encoded correlations across the modalities before passing the compressed representation to a fully-connected deep neural network (MusicPopNet).
+
+The input feature vector in their study was highly exhaustive, including:
+\begin{itemize}
+    \item \textbf{Text Features:} Stylometric descriptors such as vocabulary wealth and a sentence similarity coefficient computed via Term Frequency-Inverse Document Frequency (TF-IDF).
+    \item \textbf{Low-Level Audio:} 40 MFCCs, Mel-spectrograms, and Chromagram representations to capture both timbral aspects and harmonic encoding. Advanced descriptors like the Tonnetz (a planar representation of pitch relations) and Octave-based Spectral Contrast were also included. % 
+    \item \textbf{High-Level and Meta-data:} Spotify audio descriptors (e.g., danceability, valence) and artist social metrics.
+\end{itemize}
+
+By framing the prediction as both a classification and a regression problem, HitMusicNet outperformed previous Multiple Linear Regression approaches, achieving a significantly lower Mean Absolute Error (MAE) and demonstrating the superiority of deep multimodal fusion.
+
+\subsection{Chronological Forecasting and Large Language Model Embeddings}
+While deep learning solved many fusion challenges, the temporal dynamics of song popularity required further investigation. Prevedello et al. expanded on HSS by framing music success within a chronological regression framework, targeting Spotify popularity precisely 15 days post-release. This approach recognizes that a song transitions from novelty to stabilized exposure within its first two weeks.
+
+Their study specifically investigated the predictive power of advanced Large Language Model (LLM) embeddings compared to traditional stylometric features. Utilizing a dataset of 12,428 Spotify tracks , they extracted sentence embeddings using the \textit{all-mpnet-base-v2} transformer model. To align the 768-dimensional embeddings with other acoustic features, they applied Uniform Manifold Approximation and Projection (UMAP) for dimensionality reduction. % 
+
+Employing a LightGBM regression model, Prevedello et al. found that integrating LLM embeddings with stylometric and audio features yielded a moderate but highly consistent performance boost. Crucially, they evaluated the features based on an ``incremental disclosure'' timeline: pre-release (audio and lyrics), release context (platform and playlists), and post-release (early user reactions). Their findings indicate that lyrics features (both stylometric and semantic embeddings) significantly improve predictions in the early stages of a song's lifecycle. However, as highly predictive post-release reaction metrics become available, the added predictive value of the lyrics decreases, as tree-based models naturally prioritize the stronger behavioral signals.
+
+\subsection{Synthesis and Research Gap}
+The progression of the literature demonstrates a clear trajectory from isolated, unimodal acoustic models to highly complex, multimodal deep learning frameworks capable of capturing semantic nuance. However, as observed by both Dhanaraj and Logan and Prevedello et al., the challenge remains not just in extracting lyrical and acoustic features, but in determining how and when they interact mathematically to drive engagement. 
+
+This study seeks to bridge these findings by utilizing the multimodal capacity of the SpotGenTrack dataset. By establishing rigorous data profiling and baseline formulations, we aim to investigate the specific structural distribution of features like acoustic valence across popularity tiers, and subsequently evaluate the predictive capacity of an ensemble regression model that fuses continuous audio descriptors with vectorized lyric representations.
+
+\section{Research Questions}
+Based on the available multimodal dataset, this study investigates two primary research questions:
+
+\textbf{RQ1 (Statistical):} Does the distribution of acoustic valence (musical positiveness) significantly differ between categorical tiers of track popularity (Low, Medium, High)? 
+\begin{itemize}
+    \item \textbf{Target Variable:} Categorical Popularity Tier (derived from the continuous Spotify popularity score).
+    \item \textbf{Methodology:} This will be tested using a one-way ANOVA to determine if the mean valence differs significantly across the distinct popularity strata.
+\end{itemize}
+
+\textbf{RQ2 (Machine Learning):} To what extent can an ensemble regression model predict a track's continuous popularity score using a combination of continuous audio descriptors and vectorized lyric representations?
+\begin{itemize}
+    \item \textbf{Target Variable:} Spotify Popularity Score (Continuous, 0--100).
+    \item \textbf{Methodology:} This will be investigated using a Random Forest Regressor trained on concatenated acoustic features (e.g., danceability, energy) and textual features (e.g., TF-IDF or Word2Vec lyric embeddings). % 
+\end{itemize}
+
+\section{Data Quality Checks and Profiling}
+The original SpotGenTrack dataset contained 101,939 rows of paired Spotify and Genius data. Data profiling was conducted to ensure structural integrity and identify anomalies prior to statistical testing.
+
+\textbf{1. Missing Value Treatment:} An initial quality check revealed missing values primarily within the lyric text column, often due to instrumental tracks or API retrieval errors. Instances with missing target variables (`popularity') or missing lyrics were dropped to ensure the integrity of the multimodal analysis.
+
+\textbf{2. Outlier Detection and Dual-Criteria Filtering:} Manual inspection revealed severe textual outliers within the lyrics column, including complete transcripts of audiobooks and spoken-word stories. To ensure the model strictly evaluates songs, we developed a dual-criteria filtering strategy. We calculated the total word count for each text entry and dropped instances that exhibited both high speechiness ($\ge 0.66$) and an abnormally high word count ($> 800$ words). % 
+This effectively removed 1,111 extreme outliers while preserving vocally dense musical tracks.
+
+\textbf{3. Descriptive Statistics:} Preliminary profiling of the cleaned subset (100,828 rows) indicates a mean popularity score of 40.11 with a standard deviation of 16.56. The \textit{danceability} feature displays a left-skewed distribution (mean = 0.59), suggesting the dataset heavily indexes rhythmic, modern tracks. 
+
+\section{Performance Metrics and Naive Baseline}
+To evaluate the machine learning model proposed in RQ2, two distinct performance metrics will be utilized:
+
+\textbf{Root Mean Squared Error (RMSE):} Selected because it heavily penalizes large prediction errors. In the context of predicting hit songs, predicting a popularity of 80 when the true score is 20 is a critical failure that RMSE will highlight.
+
+\textbf{Mean Absolute Error (MAE):} Selected for its interpretability. MAE provides the average absolute deviation in the 0--100 popularity scale, offering a clear, linear understanding of the model's baseline accuracy across all strata.
+
+\textbf{Naive Baseline Formulation:}
+The baseline model relies on the simplest possible statistical assumption: predicting the exact mean popularity score of the entire training dataset for every instance in the test set. 
+
+Based on our cleaned data, the target mean popularity is 40.11. Predicting this constant value for all tracks results in an MAE of 13.32 and an RMSE of 16.56. Any proposed machine learning algorithm must achieve an MAE significantly lower than 13.32 to prove that the acoustic and lyrical features hold actual predictive power over standard random variance.
+\section{Code Availability}
+Code for the data cleaning, profiling, and baseline calculations is available at the following GitHub repository: \url{https://github.com/userleaf/SpotGenTrack}.
+\begin{thebibliography}{00}
+\bibitem{martin2020} D. Mart\'{i}n-Guti\'{e}rrez, G. Hern\'{a}ndez Pe\~{n}aloza, A. Belmonte-Hern\'{a}ndez, and F. \'{A}lvarez, ``A Multimodal End-To-End Deep Learning Architecture for Music Popularity Prediction,'' \textit{IEEE Access}, 2020.
+\bibitem{dhanaraj2005} R. Dhanaraj and B. Logan, ``Automatic prediction of hit songs,'' in \textit{Proc. 6th Int. Conf. on Music Information Retrieval (ISMIR)}, 2005.
+\bibitem{prevedello2024} G. Prevedello, I. Blin, B. Monechi, and E. Ubaldi, ``Lyrics for success: embedding features for song popularity prediction,'' in \textit{Proc. of the 4th Workshop on NLP for Music and Spoken Audio (NLP4MUSA)}, 2024.
+\end{thebibliography}
+
+\end{document}
